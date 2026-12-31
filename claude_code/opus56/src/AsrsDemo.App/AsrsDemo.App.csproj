@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ScottPlot.WPF" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AsrsDemo.Wms\AsrsDemo.Wms.csproj" />
+    <ProjectReference Include="..\AsrsDemo.Wcs\AsrsDemo.Wcs.csproj" />
+    <ProjectReference Include="..\AsrsDemo.Simulator\AsrsDemo.Simulator.csproj" />
+    <ProjectReference Include="..\AsrsDemo.Infrastructure\AsrsDemo.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

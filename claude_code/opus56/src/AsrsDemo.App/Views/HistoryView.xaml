@@ -1,0 +1,72 @@
+<UserControl
+    x:Class="AsrsDemo.App.Views.HistoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:viewModels="clr-namespace:AsrsDemo.App.ViewModels">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource ScreenTitle}" Text="입출고 이력" />
+        <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            IsClosable="False"
+            IsOpen="{Binding HasNotice, Mode=OneWay}"
+            Message="{Binding Notice}"
+            Severity="{Binding NoticeSeverity}" />
+        <WrapPanel Grid.Row="2" Margin="0,16,0,0">
+            <WrapPanel.InputBindings>
+                <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+            </WrapPanel.InputBindings>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="시작일" />
+                <DatePicker SelectedDateFormat="Short" AutomationProperties.Name="시작일" SelectedDate="{Binding FromDate}" />
+            </StackPanel>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="종료일" />
+                <DatePicker SelectedDateFormat="Short" AutomationProperties.Name="종료일" SelectedDate="{Binding ToDate}" />
+            </StackPanel>
+            <StackPanel Width="180" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="품목코드 또는 품명" />
+                <ui:TextBox AutomationProperties.Name="품목코드 또는 품명" Text="{Binding ItemText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Width="120" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="구분" />
+                <ComboBox AutomationProperties.Name="구분" DisplayMemberPath="Name" ItemsSource="{x:Static viewModels:HistoryViewModel.TypeOptions}" SelectedItem="{Binding SelectedType}" />
+            </StackPanel>
+            <ui:Button Margin="0,0,8,8" VerticalAlignment="Bottom" Appearance="Primary" Command="{Binding SearchCommand}" Content="조회" Icon="{ui:SymbolIcon Search24}" />
+            <ui:Button Margin="0,0,8,8" VerticalAlignment="Bottom" Command="{Binding ResetCommand}" Content="조건 초기화" />
+        </WrapPanel>
+        <TextBlock Grid.Row="3" Margin="0,4,0,8" HorizontalAlignment="Left" Style="{StaticResource BodyText}" Text="{Binding Summary}" />
+        <DataGrid
+            Grid.Row="4"
+            AutoGenerateColumns="False"
+            AutomationProperties.Name="이력 목록"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            EnableRowVirtualization="True"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            ItemsSource="{Binding Rows}"
+            SelectionUnit="FullRow">
+            <DataGrid.Columns>
+                <DataGridTextColumn Width="150" MinWidth="150" Binding="{Binding CreatedAt, Converter={StaticResource UtcToLocal}}" ElementStyle="{StaticResource TextCell}" Header="일시" />
+                <DataGridTextColumn Width="95" MinWidth="95" Binding="{Binding TxType, Converter={StaticResource DisplayName}}" ElementStyle="{StaticResource TextCell}" Header="구분" />
+                <DataGridTextColumn Width="110" MinWidth="110" Binding="{Binding Lpn}" ElementStyle="{StaticResource TextCell}" Header="LPN" />
+                <DataGridTextColumn Width="100" MinWidth="100" Binding="{Binding ItemCode}" ElementStyle="{StaticResource TextCell}" Header="품목코드" />
+                <DataGridTextColumn Width="*" MinWidth="200" Binding="{Binding ItemName}" ElementStyle="{StaticResource TextCell}" Header="품명" />
+                <DataGridTextColumn Width="125" MinWidth="125" Binding="{Binding LotNo}" ElementStyle="{StaticResource TextCell}" Header="로트" />
+                <DataGridTextColumn Width="75" MinWidth="75" Binding="{Binding Qty, StringFormat=N0}" ElementStyle="{StaticResource NumberCell}" Header="수량" />
+                <DataGridTextColumn Width="125" MinWidth="125" Binding="{Binding FromPos}" ElementStyle="{StaticResource TextCell}" Header="출발" />
+                <DataGridTextColumn Width="125" MinWidth="125" Binding="{Binding ToPos}" ElementStyle="{StaticResource TextCell}" Header="도착" />
+                <DataGridTextColumn Width="155" MinWidth="155" Binding="{Binding TaskNo}" ElementStyle="{StaticResource TextCell}" Header="작업번호" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

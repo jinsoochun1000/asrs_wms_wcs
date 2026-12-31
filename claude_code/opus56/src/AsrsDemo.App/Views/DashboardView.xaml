@@ -1,0 +1,196 @@
+<UserControl
+    x:Class="AsrsDemo.App.Views.DashboardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:AsrsDemo.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="TileValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Bottom" Style="{StaticResource FieldLabel}" Text="{Binding Data.Date, StringFormat='{}금일 {0:yyyy-MM-dd} (시뮬레이션 시각 기준)'}" />
+            <TextBlock Style="{StaticResource ScreenTitle}" Text="대시보드" />
+        </DockPanel>
+        <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            IsClosable="False"
+            IsOpen="{Binding HasNotice, Mode=OneWay}"
+            Message="{Binding Notice}"
+            Severity="{Binding NoticeSeverity}" />
+        <ScrollViewer Grid.Row="2" Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <WrapPanel>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="적재율" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Data.FillRate, StringFormat={}{0:P1}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Data.LoadedCells, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                <Run Text="/" />
+                                <Run Text="{Binding Data.TotalCells, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                <Run Text="셀" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="금일 입고" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Data.Inbound, StringFormat={}{0:N0}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="완료한 파렛트" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="금일 출고" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Data.Outbound, StringFormat={}{0:N0}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="출고대에 내린 파렛트" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="대기 작업" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Data.WaitingTasks, StringFormat={}{0:N0}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="실행 중" />
+                                <Run Text="{Binding Data.ExecutingTasks, Mode=OneWay, StringFormat={}{0:N0}}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="미확인 알람" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Alarms.Unacknowledged, StringFormat={}{0:N0}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="조치가 필요한 작업" />
+                                <Run Text="{Binding Alarms.StoppedTasks, Mode=OneWay, StringFormat={}{0:N0}}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="220" Margin="0,0,12,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="금일 복합 동작" />
+                            <TextBlock Style="{StaticResource TileValue}" Text="{Binding Data.DualCycles, StringFormat={}{0:N0}}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="재배치" />
+                                <Run Text="{Binding Data.Relocations, Mode=OneWay, StringFormat={}{0:N0}}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+                <Border Margin="0,0,0,12" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <CheckBox Content="표로 보기" DockPanel.Dock="Right" IsChecked="{Binding IsTableVisible}" />
+                            <TextBlock Margin="0,0,24,0" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="시간대별 처리량 (파렛트)" />
+                            <StackPanel Orientation="Horizontal">
+                                <Rectangle Width="12" Height="12" Margin="0,0,6,0" Fill="{x:Static controls:ThroughputChart.InboundBrush}" RadiusX="2" RadiusY="2" />
+                                <TextBlock Margin="0,0,16,0" FontSize="13" Style="{StaticResource BodyText}" Text="입고 (왼쪽)" />
+                                <Rectangle Width="12" Height="12" Margin="0,0,6,0" Fill="{x:Static controls:ThroughputChart.OutboundBrush}" RadiusX="2" RadiusY="2" />
+                                <TextBlock FontSize="13" Style="{StaticResource BodyText}" Text="출고 (오른쪽)" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Height="300">
+                            <controls:ThroughputChart AutomationProperties.Name="시간대별 처리량 차트" Hourly="{Binding Hourly}">
+                                <controls:ThroughputChart.Style>
+                                    <Style TargetType="controls:ThroughputChart">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTableVisible}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </controls:ThroughputChart.Style>
+                            </controls:ThroughputChart>
+                        <DataGrid
+                            AutoGenerateColumns="False"
+                            AutomationProperties.Name="시간대별 처리량 표"
+                            CanUserAddRows="False"
+                            CanUserDeleteRows="False"
+                            CanUserSortColumns="False"
+                            HeadersVisibility="Column"
+                            IsReadOnly="True"
+                            ItemsSource="{Binding Hourly}"
+                            Visibility="{Binding IsTableVisible, Converter={StaticResource BoolToVisibility}}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="110" Binding="{Binding Hour, StringFormat={}{0}시}" ElementStyle="{StaticResource NumberCell}" Header="시간대" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding Inbound, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="입고" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding Outbound, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="출고" HeaderStyle="{StaticResource NumberHeader}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,0,12" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="운영 KPI" />
+                        <TextBlock Margin="0,2,0,8" Style="{StaticResource FieldLabel}" Text="시뮬레이션 시간으로 최근 1시간에 완료한 입출고 작업 기준. 가동률은 프로그램을 시작한 뒤의 평균, 주행거리는 누적입니다." TextWrapping="Wrap" />
+                        <WrapPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="최근 1시간 처리 파렛트" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Data.RecentKpi.PalletsPerHour, StringFormat={}{0:N0}}" />
+                            </StackPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="평균 완료시간" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Data.RecentKpi.AverageLeadTime, Converter={StaticResource DisplayName}}" />
+                            </StackPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="95퍼센타일 완료시간" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Data.RecentKpi.Percentile95LeadTime, Converter={StaticResource DisplayName}}" />
+                            </StackPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="복합 동작 비율" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Data.RecentKpi.DualCommandRatio, StringFormat={}{0:P1}}" />
+                            </StackPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="크레인 가동률" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Utilization, StringFormat={}{0:P1}}" />
+                            </StackPanel>
+                            <StackPanel Width="170" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="총 주행거리" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Data.RecentKpi.TravelDistanceMeters, StringFormat={}{0:N0} m}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="동별 현황" />
+                        <DataGrid
+                            AutoGenerateColumns="False"
+                            AutomationProperties.Name="동별 현황"
+                            CanUserAddRows="False"
+                            CanUserDeleteRows="False"
+                            CanUserSortColumns="False"
+                            HeadersVisibility="Column"
+                            IsReadOnly="True"
+                            ItemsSource="{Binding Aisles}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="110" Binding="{Binding Aisle, StringFormat={}{0}동}" ElementStyle="{StaticResource NumberCell}" Header="동" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding FillRate, StringFormat={}{0:P1}}" ElementStyle="{StaticResource NumberCell}" Header="적재율" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding LoadedCells, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="적재 셀" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding TotalCells, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="전체 셀" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding BlockedCells, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="사용금지" HeaderStyle="{StaticResource NumberHeader}" />
+                                <DataGridTextColumn Width="110" Binding="{Binding WaitingTasks, StringFormat={}{0:N0}}" ElementStyle="{StaticResource NumberCell}" Header="대기 작업" HeaderStyle="{StaticResource NumberHeader}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

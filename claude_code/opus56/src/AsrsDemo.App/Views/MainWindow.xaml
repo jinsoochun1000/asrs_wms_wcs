@@ -1,0 +1,106 @@
+<ui:FluentWindow
+    x:Class="AsrsDemo.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:AsrsDemo.App.Views"
+    Title="자동창고 WMS·WCS 데모"
+    Width="1600"
+    Height="900"
+    MinWidth="1024"
+    MinHeight="640"
+    Background="{DynamicResource ApplicationBackgroundBrush}"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="None"
+    WindowStartupLocation="CenterScreen">
+    <ui:FluentWindow.Resources>
+        <CollectionViewSource x:Key="GroupedScreens" Source="{Binding Screens}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </ui:FluentWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ui:TitleBar Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" Grid.ColumnSpan="2" />
+
+        <views:StatusBarView
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            DataContext="{Binding StatusBar}" />
+
+        <DockPanel Grid.Row="2">
+            <StackPanel Margin="12" DockPanel.Dock="Bottom">
+                <TextBlock
+                    Margin="4,0,0,8"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="{Binding LayoutSummary}"
+                    TextWrapping="Wrap" />
+                <ui:Button
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding ToggleThemeCommand}"
+                    Content="{Binding ThemeButtonText}"
+                    Icon="{ui:SymbolIcon DarkTheme24}" />
+            </StackPanel>
+            <ListBox
+                x:Name="MenuList"
+                Padding="8,0"
+                AutomationProperties.Name="메뉴"
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Source={StaticResource GroupedScreens}}"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectedItem="{Binding SelectedScreen}">
+                <ListBox.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                        <Setter Property="Padding" Value="12,6" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Margin="8,12,0,4"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                    Text="{Binding Name}" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Margin="0,0,10,0"
+                                FontSize="18"
+                                Symbol="{Binding Icon}" />
+                            <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <Border
+            Grid.Row="2"
+            Grid.Column="1"
+            BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="1,0,0,0">
+            <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
+        </Border>
+    </Grid>
+</ui:FluentWindow>

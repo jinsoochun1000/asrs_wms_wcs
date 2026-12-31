@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AsrsDemo.Domain\AsrsDemo.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,123 @@
+<UserControl
+    x:Class="AsrsDemo.App.Views.PolicyComparisonView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:AsrsDemo.App.Controls"
+    xmlns:viewModels="clr-namespace:AsrsDemo.App.ViewModels">
+    <UserControl.Resources>
+        <DataTemplate x:Key="PolicyTemplate">
+            <TextBlock Text="{Binding Converter={StaticResource DisplayName}}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource ScreenTitle}" Text="정책 비교" />
+        <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            IsClosable="False"
+            IsOpen="{Binding HasNotice, Mode=OneWay}"
+            Message="{Binding Notice}"
+            Severity="{Binding NoticeSeverity}" />
+        <ScrollViewer Grid.Row="2" Margin="0,16,0,0" FocusVisualStyle="{x:Null}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <Border Margin="0,0,0,12" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="비교 조건" />
+                        <TextBlock Margin="0,2,0,8" Style="{StaticResource FieldLabel}" Text="지금의 랙 재고를 메모리로 복사하고, 고른 정책마다 똑같은 오더 목록을 화면 없이 처리합니다. 운영 데이터는 바뀌지 않습니다." TextWrapping="Wrap" />
+                        <ItemsControl Margin="0,0,0,8" Focusable="False" IsEnabled="{Binding IsIdle}" ItemsSource="{Binding Variants}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <WrapPanel>
+                                        <CheckBox Width="76" Margin="0,0,8,8" AutomationProperties.Name="{Binding Name, StringFormat=정책 {0} 비교}" Content="{Binding Name}" IsChecked="{Binding IsIncluded}" />
+                                        <WrapPanel IsEnabled="{Binding IsIncluded}">
+                                            <ComboBox Width="170" Margin="0,0,8,8" AutomationProperties.Name="{Binding Name, StringFormat=정책 {0} 입고}" ItemTemplate="{StaticResource PolicyTemplate}" ItemsSource="{x:Static viewModels:SettingsViewModel.PutawayPolicies}" SelectedItem="{Binding Putaway}" ToolTip="입고 정책" />
+                                            <ComboBox Width="210" Margin="0,0,16,8" AutomationProperties.Name="{Binding Name, StringFormat=정책 {0} 출고}" ItemTemplate="{StaticResource PolicyTemplate}" ItemsSource="{x:Static viewModels:SettingsViewModel.RetrievalPolicies}" SelectedItem="{Binding Retrieval}" ToolTip="출고 정책" />
+                                            <CheckBox Margin="0,0,8,8" Content="복합 동작" IsChecked="{Binding DualCommand}" />
+                                            <CheckBox Margin="0,0,0,8" Content="재배치" IsChecked="{Binding Relocation}" />
+                                        </WrapPanel>
+                                    </WrapPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel>
+                            <StackPanel Width="110" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="오더 수" />
+                                <ui:TextBox AutomationProperties.Name="오더 수" ClearButtonEnabled="False" Text="{Binding OrderCountText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Width="110" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="시간당 건수" />
+                                <ui:TextBox AutomationProperties.Name="시간당 건수" ClearButtonEnabled="False" Text="{Binding OrdersPerHourText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Width="110" Margin="0,0,12,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="입고 비율 (%)" />
+                                <ui:TextBox AutomationProperties.Name="입고 비율 (%)" ClearButtonEnabled="False" Text="{Binding InboundPercentText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <ui:Button Margin="0,0,8,8" VerticalAlignment="Bottom" Appearance="Primary" Command="{Binding RunComparisonCommand}" Content="비교 실행" Icon="{ui:SymbolIcon Play24}" />
+                            <ui:Button Margin="0,0,16,8" VerticalAlignment="Bottom" Command="{Binding CancelCommand}" Content="중지" Icon="{ui:SymbolIcon Stop24}" />
+                            <StackPanel Width="260" Margin="0,0,0,14" VerticalAlignment="Bottom" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ProgressPercent, StringFormat=처리 중 {0:N0}%}" />
+                                <ProgressBar Height="6" AutomationProperties.Name="비교 진행률" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <StackPanel Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
+                    <Border Margin="0,0,0,12" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="비교 결과" />
+                            <TextBlock Margin="0,2,0,8" Style="{StaticResource FieldLabel}" Text="{Binding ResultCondition}" TextWrapping="Wrap" />
+                            <DataGrid
+                                AutoGenerateColumns="False"
+                                AutomationProperties.Name="비교 결과"
+                                CanUserAddRows="False"
+                                CanUserDeleteRows="False"
+                                CanUserSortColumns="False"
+                                HeadersVisibility="Column"
+                                IsReadOnly="True"
+                                ItemsSource="{Binding Rows}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn MinWidth="50" Binding="{Binding Name}" ElementStyle="{StaticResource TextCell}" Header="정책" />
+                                    <DataGridTextColumn MinWidth="260" Binding="{Binding Policy}" ElementStyle="{StaticResource TextCell}" Header="내용" />
+                                    <DataGridTextColumn MinWidth="110" Binding="{Binding PalletsPerHour}" ElementStyle="{StaticResource NumberCell}" Header="시간당 파렛트" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="110" Binding="{Binding AverageLeadTime}" ElementStyle="{StaticResource NumberCell}" Header="평균 완료" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="110" Binding="{Binding Percentile95LeadTime}" ElementStyle="{StaticResource NumberCell}" Header="95% 완료" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="80" Binding="{Binding Utilization}" ElementStyle="{StaticResource NumberCell}" Header="가동률" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="100" Binding="{Binding Distance}" ElementStyle="{StaticResource NumberCell}" Header="주행거리" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="90" Binding="{Binding DualCommandRatio}" ElementStyle="{StaticResource NumberCell}" Header="복합 비율" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="80" Binding="{Binding FillRate}" ElementStyle="{StaticResource NumberCell}" Header="적재율" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="130" Binding="{Binding Processed}" ElementStyle="{StaticResource NumberCell}" Header="처리 파렛트" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="100" Binding="{Binding Duration}" ElementStyle="{StaticResource NumberCell}" Header="소요 시간" HeaderStyle="{StaticResource NumberHeader}" />
+                                    <DataGridTextColumn MinWidth="90" Binding="{Binding Integrity}" ElementStyle="{StaticResource NumberCell}" Header="무결성" HeaderStyle="{StaticResource NumberHeader}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldLabel}" Text="★ 비교한 정책 중 가장 좋은 값. 완료시간은 작업을 만든 때부터 완료까지이며 대기 시간을 포함합니다. 소요 시간은 시뮬레이션 시간입니다." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl Focusable="False" ItemsSource="{Binding Charts}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="340" Margin="0,0,12,12" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Margin="0,0,0,4" FontSize="13" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Title}" />
+                                        <controls:KpiBarChart Height="180" AutomationProperties.Name="{Binding Title}" Bars="{Binding Bars}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

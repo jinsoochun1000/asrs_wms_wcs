@@ -1,0 +1,82 @@
+<UserControl
+    x:Class="AsrsDemo.App.Views.StockView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource ScreenTitle}" Text="재고 조회" />
+        <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            IsClosable="False"
+            IsOpen="{Binding HasNotice, Mode=OneWay}"
+            Message="{Binding Notice}"
+            Severity="{Binding NoticeSeverity}" />
+        <WrapPanel Grid.Row="2" Margin="0,16,0,0">
+            <WrapPanel.InputBindings>
+                <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+            </WrapPanel.InputBindings>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="품목코드 또는 품명" />
+                <ui:TextBox Text="{Binding ItemText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="로트" />
+                <ui:TextBox Text="{Binding LotText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="LPN" />
+                <ui:TextBox Text="{Binding LpnText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Width="150" Margin="0,0,8,8">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="로케이션" />
+                <ui:TextBox Text="{Binding LocationText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <CheckBox Margin="0,0,16,8" VerticalAlignment="Bottom" Content="보류만" IsChecked="{Binding HoldOnly}" />
+            <ui:Button Margin="0,0,8,8" VerticalAlignment="Bottom" Appearance="Primary" Command="{Binding SearchCommand}" Content="조회" Icon="{ui:SymbolIcon Search24}" />
+            <ui:Button Margin="0,0,8,8" VerticalAlignment="Bottom" Command="{Binding ResetCommand}" Content="조건 초기화" />
+        </WrapPanel>
+        <DockPanel Grid.Row="3" Margin="0,4,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <ui:Button Margin="0,0,8,0" Command="{Binding HoldCommand}" CommandParameter="{Binding SelectedItems, ElementName=StockGrid}" Content="보류 설정" Icon="{ui:SymbolIcon LockClosed24}" />
+                <ui:Button Margin="0,0,8,0" Command="{Binding ReleaseCommand}" CommandParameter="{Binding SelectedItems, ElementName=StockGrid}" Content="보류 해제" Icon="{ui:SymbolIcon LockOpen24}" />
+                <ui:Button Command="{Binding ExportCommand}" Content="CSV 내보내기" Icon="{ui:SymbolIcon Save24}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource BodyText}" Text="{Binding Summary}" />
+        </DockPanel>
+        <DataGrid
+            x:Name="StockGrid" ItemsSource="{Binding Rows}" SelectionMode="Extended"
+            Grid.Row="4"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            EnableRowVirtualization="True"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            SelectionUnit="FullRow">
+            <DataGrid.Columns>
+                <DataGridTextColumn Width="115" MinWidth="115" Binding="{Binding Lpn}" ElementStyle="{StaticResource TextCell}" Header="LPN" />
+                <DataGridTextColumn Width="105" MinWidth="105" Binding="{Binding ItemCode}" ElementStyle="{StaticResource TextCell}" Header="품목코드" />
+                <DataGridTextColumn Width="*" Binding="{Binding ItemName}" ElementStyle="{StaticResource TextCell}" Header="품명" MinWidth="230" />
+                <DataGridTextColumn Width="65" MinWidth="65" Binding="{Binding AbcClass}" ElementStyle="{StaticResource TextCell}" Header="ABC" />
+                <DataGridTextColumn Width="130" MinWidth="130" Binding="{Binding LotNo}" ElementStyle="{StaticResource TextCell}" Header="로트" />
+                <DataGridTextColumn Width="75" MinWidth="75" Binding="{Binding Qty, StringFormat=N0}" ElementStyle="{StaticResource NumberCell}" Header="수량" />
+                <DataGridTextColumn Width="95" MinWidth="95" Binding="{Binding Weight, StringFormat=N1}" ElementStyle="{StaticResource NumberCell}" Header="중량(kg)" />
+                <DataGridTextColumn Width="165" MinWidth="165" Binding="{Binding InboundAt, Converter={StaticResource UtcToLocal}}" ElementStyle="{StaticResource TextCell}" Header="입고일시" />
+                <DataGridTextColumn Width="120" MinWidth="120" Binding="{Binding ExpireDate, StringFormat=yyyy-MM-dd}" ElementStyle="{StaticResource TextCell}" Header="유통기한" />
+                <DataGridTextColumn Width="80" MinWidth="80" Binding="{Binding AgeDays}" ElementStyle="{StaticResource NumberCell}" Header="경과일" />
+                <DataGridTextColumn Width="135" MinWidth="135" Binding="{Binding LocationCode}" ElementStyle="{StaticResource TextCell}" Header="로케이션" />
+                <DataGridTextColumn Width="95" MinWidth="95" Binding="{Binding LocationStatus, Converter={StaticResource DisplayName}}" ElementStyle="{StaticResource TextCell}" Header="셀 상태" />
+                <DataGridTextColumn Width="90" MinWidth="90" Binding="{Binding HoldFlag, Converter={StaticResource YesMark}, ConverterParameter=⛔ 보류}" ElementStyle="{StaticResource TextCell}" Header="보류" />
+                <DataGridTextColumn Width="90" MinWidth="90" Binding="{Binding IsExpired, Converter={StaticResource YesMark}, ConverterParameter=⚠ 만료}" ElementStyle="{StaticResource TextCell}" Header="만료" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

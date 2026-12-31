@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AsrsDemo.Domain\AsrsDemo.Domain.csproj" />
+    <ProjectReference Include="..\AsrsDemo.Contracts\AsrsDemo.Contracts.csproj" />
+    <ProjectReference Include="..\AsrsDemo.Infrastructure\AsrsDemo.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

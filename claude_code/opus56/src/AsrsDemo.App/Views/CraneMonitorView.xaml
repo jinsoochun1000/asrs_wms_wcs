@@ -1,0 +1,70 @@
+<UserControl
+    x:Class="AsrsDemo.App.Views.CraneMonitorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:AsrsDemo.App.Controls"
+    xmlns:domain="clr-namespace:AsrsDemo.Domain.Warehouse;assembly=AsrsDemo.Domain"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:viewModels="clr-namespace:AsrsDemo.App.ViewModels">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <TextBlock Style="{StaticResource ScreenTitle}" Text="크레인 모니터링" />
+            <controls:FrameRateText HorizontalAlignment="Right" Style="{StaticResource BodyText}" ToolTip="화면이 1초에 그려지는 횟수" />
+        </DockPanel>
+        <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            IsClosable="False"
+            IsOpen="{Binding HasNotice, Mode=OneWay}"
+            Message="{Binding Notice}"
+            Severity="{Binding NoticeSeverity}" />
+        <StackPanel Grid.Row="2" Margin="0,12,0,8">
+            <ItemsControl Focusable="False" ItemTemplate="{StaticResource RackLegendTemplate}" ItemsSource="{x:Static viewModels:CraneMonitorViewModel.Legend}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock FontSize="13" Style="{StaticResource BodyText}" Text="노란 상자는 크레인과 버퍼의 화물 · 점선은 이동 목적지" TextWrapping="Wrap" />
+            <TextBlock FontSize="13" Style="{StaticResource BodyText}" Text="셀의 왼쪽 반은 좌측 랙, 오른쪽 반은 우측 랙" Visibility="{Binding Cranes[0].HasBothSides, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl Margin="0,0,12,0" Focusable="False" ItemsSource="{Binding Cranes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,8" Padding="16,10" Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="270" />
+                                </Grid.ColumnDefinitions>
+                                <ui:PassiveScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <controls:CraneElevationControl
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding Title}"
+                                        BufferCapacity="{Binding BufferCapacity}"
+                                        Cells="{Binding Cells}"
+                                        Driver="{Binding Driver}"
+                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                        Inbound="{Binding Inbound}"
+                                        Outbound="{Binding Outbound}" />
+                                </ui:PassiveScrollViewer>
+                                <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                                    <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Style="{StaticResource BodyText}" Text="{Binding Title}" />
+                                    <ItemsControl Focusable="False" ItemTemplate="{StaticResource DetailLineTemplate}" ItemsSource="{Binding Details}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
